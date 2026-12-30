@@ -6,7 +6,9 @@
 <title>A little question</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;background:#fff;color:#333;font-family:"Comic Sans MS","Chalkboard SE",system-ui,sans-serif;text-align:center;overflow:hidden;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+:root{color-scheme:light}
+html{background:#ffe3ee}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#ffe3ee;color:#a3245c;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;overflow:hidden;padding:16px}
 main{padding:28px 20px 36px;width:100%;max-width:420px}
 svg{width:200px;max-width:70%;overflow:visible;animation:bob 1.8s ease-in-out infinite alternate}
 @keyframes bob{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-10px) rotate(4deg)}}
@@ -23,13 +25,19 @@ svg{width:200px;max-width:70%;overflow:visible;animation:bob 1.8s ease-in-out in
 body.yay .paw{animation:wave .35s ease-in-out infinite alternate}
 body.yay .paw.r{animation-direction:alternate-reverse}
 @keyframes wave{to{transform:translateY(-22px) rotate(20deg)}}
-h1{font-size:1.6rem;margin:12px 0 24px}
+h1{font-size:1.4rem;font-weight:500;margin:32px 0}
 .row{display:flex;gap:20px;justify-content:center;min-height:52px}
-button{font-weight:bold;font-size:1.15rem;line-height:1.2;font-family:inherit;border:0;border-radius:99px;padding:12px 32px;min-height:48px;cursor:pointer;touch-action:manipulation}
-#yes{background:#ff5c93;color:#fff}
-#no{background:#eee;color:#666;transition:left .15s,top .15s}
+button{font:bold 1.15rem inherit;font-family:inherit;border:0;border-radius:99px;padding:12px 32px;cursor:pointer}
+#yes{background:#ff4f8b;color:#fff;box-shadow:0 6px 18px #ff4f8b55}
+#no{background:#fff;color:#a3245c;box-shadow:inset 0 0 0 1px #f5b5cd;transition:left .15s,top .15s}
 #note{font-size:.9rem;margin:20px 0 0;opacity:.85}
 body.yay #note{display:none}
+#env{position:fixed;inset:0;z-index:5;width:100%;background:#ffe3ee;border-radius:0;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#a3245c;transition:opacity .5s}
+#env svg{width:220px;max-width:70%;animation:bob 1.2s ease-in-out infinite alternate}
+#env.open{opacity:0;pointer-events:none}
+#env.open .flap{transform:scaleY(-1)}
+.flap{transform-origin:100px 20px;transition:transform .4s}
+#no{white-space:nowrap}
 .hopeful{display:none}
 body.hope:not(.yay) .hopeful{display:inline}
 body.hope:not(.yay) #mouth{display:none}
@@ -47,18 +55,24 @@ body.yay svg{animation:hop .6s infinite alternate}
 @keyframes hop{to{transform:translateY(-14px) rotate(4deg)}}
 .float{position:fixed;bottom:-40px;font-size:28px;animation:up 3s linear forwards;pointer-events:none}
 @keyframes up{to{transform:translateY(-115vh)}}
-@media (max-width:480px){
-  main{padding:20px 4px 24px}
-  svg{width:clamp(140px,52vw,200px)}
-  h1{font-size:clamp(1.25rem,6vw,1.6rem);margin:12px 0 20px}
-  .row{gap:12px}
-  button{font-size:1rem;padding:11px 24px}
-  #note{font-size:.95rem;margin-top:16px}
-}
+.soft{z-index:6;opacity:.55;font-size:20px;animation-duration:7s}
 @media (prefers-reduced-motion:reduce){svg,body.yay svg,svg *,body.yay .paw,.float{animation:none!important}.float{display:none}}
+#game{position:fixed;inset:0;z-index:7;background:#ffe3ee;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#game p{margin:28px 16px;font-size:1.2rem}
+#basket,.drop{position:absolute;left:0;top:0;line-height:1;will-change:transform}
+#basket{font-size:60px}
+.drop{font-size:34px}
 </style>
 </head>
 <body>
+<div id="game">
+  <p aria-live="polite">Catch 7 hearts to unlock your letter<br><b id="score">0 / 7</b></p>
+  <span id="basket">🧺</span>
+</div>
+<button id="env" aria-label="Open the envelope">
+  <svg viewBox="0 0 200 140" aria-hidden="true"><g fill="#fff" stroke="#d6336c" stroke-width="2" stroke-linejoin="round"><rect x="10" y="20" width="180" height="110" rx="8"/><path d="M10 128 L80 75 M190 128 L120 75" fill="none"/><path class="flap" d="M12 22 L100 90 L188 22 Z"/></g><text x="100" y="100" font-size="30" text-anchor="middle">💖</text></svg>
+  <span>Tap to open</span>
+</button>
 <main>
 <svg viewBox="0 0 200 180" role="img" aria-label="A cute kitty">
   <g fill="#ffd9a8" stroke="#8a2b55" stroke-width="4" stroke-linejoin="round">
@@ -72,32 +86,66 @@ body.yay svg{animation:hop .6s infinite alternate}
   <g class="hopeful"><path d="M86 126 Q100 152 114 126 Z" fill="#d6336c" stroke="#4a1630" stroke-width="4" stroke-linejoin="round"/><g fill="#ff5c93" opacity=".55"><ellipse cx="55" cy="122" rx="17" ry="11"/><ellipse cx="145" cy="122" rx="17" ry="11"/></g><g class="twinkle" fill="#ffc83d"><path d="M12 40 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5Z"/><path d="M188 30 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4Z"/><path d="M100 0 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z"/></g></g>
   <g class="happy"><path d="M60 104 Q72 86 84 104 M116 104 Q128 86 140 104" fill="none" stroke="#4a1630" stroke-width="5" stroke-linecap="round"/><path d="M82 124 Q100 156 118 124 Z" fill="#d6336c" stroke="#4a1630" stroke-width="4" stroke-linejoin="round"/></g>
 </svg>
-<h1 id="q" aria-live="polite">Tusha will you go on a date with me?</h1>
+<h1 id="q" aria-live="polite">Will you go on a date with me?</h1>
 <div class="row" id="row">
-  <button id="yes">Yes 💖</button>
+  <button id="yes">Yes</button>
   <button id="no">No</button>
 </div>
-<p id="note" aria-live="polite">You can totally say no to me for real, this button is just shy 😄</p>
+<p id="note">You can totally say no to me for real, this button is just shy 😄</p>
 </main>
 <script>
 const no=document.getElementById('no'),yes=document.getElementById('yes');
 let calm;
-let plea=0;
-const pleas=[
-  'Please, please? 🥺',
-  'Please go on a date with me 💖',
-  "Don't do that, I'm trying my best! 😿",
-  'One little date? Pretty please? 🌸',
-  "You're making this kitty work for it! 🐾"
-];
 addEventListener('pointermove',e=>{
-  if(e.pointerType==='touch')return;
   const r=document.querySelector('svg').getBoundingClientRect();
   const dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,d=Math.hypot(dx,dy)||1;
   document.getElementById('look').style.transform='translate('+(dx/d*5)+'px,'+(dy/d*4)+'px)';
 });
+const game=document.getElementById('game'),basket=document.getElementById('basket');
+let bx=null,got=0,drops=[],last=0,wait=0;
+const move=e=>{bx=e.clientX};
+game.addEventListener('pointermove',move);
+game.addEventListener('pointerdown',move);
+const key=e=>{if(e.key==='ArrowLeft')bx-=40;if(e.key==='ArrowRight')bx+=40};
+addEventListener('keydown',key);
+function tick(now){
+  const dt=Math.min((now-(last||now))/1000,.05);last=now;
+  const W=game.clientWidth,H=game.clientHeight;
+  if(!W){requestAnimationFrame(tick);return}
+  bx=Math.max(30,Math.min(W-30,bx===null?W/2:bx));
+  const by=H-90;
+  basket.style.transform='translate('+(bx-30)+'px,'+by+'px)';
+  wait-=dt;
+  if(wait<=0){
+    wait=.7;
+    const el=document.createElement('span');el.className='drop';el.textContent='💖';
+    game.append(el);
+    // spawn near the middle on wide screens so every heart is reachable in time
+    const span=Math.min(W-60,500);
+    drops.push({el,x:(W-span)/2+Math.random()*span,y:-40});
+  }
+  drops=drops.filter(d=>{
+    d.y+=Math.max(180,H*.3)*dt;
+    d.el.style.transform='translate('+(d.x-17)+'px,'+d.y+'px)';
+    const caught=d.y+30>by&&d.y<by+30&&Math.abs(d.x-bx)<48;
+    if(caught){got++;document.getElementById('score').textContent=Math.min(got,7)+' / 7';}
+    if(caught||d.y>H){d.el.remove();return false}
+    return true;
+  });
+  if(got>=7){removeEventListener('keydown',key);game.remove();return}
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+const env=document.getElementById('env');
+env.addEventListener('click',()=>{
+  env.classList.add('open');
+  setTimeout(()=>env.remove(),600);
+});
+const lines=['Oops!','Too slow 😜','Nope, try again','Try Yes 👀','Hehe, missed me','So shy 🙈'];
+let n=0;
 function run(x,y){
-  document.getElementById('note').textContent=pleas[plea++%pleas.length];
+  if(document.getElementById('env'))return;
+  if(!run.last||Date.now()-run.last>350){no.textContent=lines[n++%lines.length];run.last=Date.now();}
   const m=document.getElementById('mouth');
   m.setAttribute('d','M90 136 Q100 124 110 136');
   clearTimeout(calm);calm=setTimeout(()=>m.setAttribute('d','M90 130 Q100 137 110 130'),900);
@@ -108,29 +156,32 @@ function run(x,y){
     no.style.position='fixed';no.style.left=r.left+'px';no.style.top=r.top+'px';
   }
   const w=no.offsetWidth,h=no.offsetHeight,a=yes.getBoundingClientRect();
-  const margin=10,maxLeft=Math.max(margin,innerWidth-w-margin),maxTop=Math.max(margin,innerHeight-h-margin);
-  let l=margin,t=margin,best=-Infinity;
-  for(let i=0;i<60;i++){
-    const candidateLeft=margin+Math.random()*(maxLeft-margin);
-    const candidateTop=margin+Math.random()*(maxTop-margin);
-    const overlapsYes=candidateLeft<a.right&&candidateLeft+w>a.left&&candidateTop<a.bottom&&candidateTop+h>a.top;
-    const score=Math.hypot(candidateLeft+w/2-x,candidateTop+h/2-y)-(overlapsYes?innerWidth+innerHeight:0);
-    if(score>best){best=score;l=candidateLeft;t=candidateTop}
-  }
+  let l,t,i=0;
+  do{
+    l=10+Math.random()*(innerWidth-w-20);
+    t=10+Math.random()*(innerHeight-h-20);
+  }while(++i<50&&(Math.hypot(l+w/2-x,t+h/2-y)<150||(l<a.right&&l+w>a.left&&t<a.bottom&&t+h>a.top)));
   no.style.left=l+'px';no.style.top=t+'px';
 }
 addEventListener('pointermove',e=>{
-  if(document.body.classList.contains('yay')||e.pointerType!=='mouse')return;
+  if(document.body.classList.contains('yay'))return;
   const r=no.getBoundingClientRect();
   if(Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)<90)run(e.clientX,e.clientY);
 });
-no.addEventListener('click',e=>{e.preventDefault();run(e.clientX,e.clientY)});
+['pointerdown','click'].forEach(n=>no.addEventListener(n,e=>{e.preventDefault();run(e.clientX,e.clientY)}));
 no.addEventListener('focus',()=>yes.focus());
 const hope=on=>document.body.classList.toggle('hope',on);
 yes.addEventListener('pointerenter',()=>hope(true));
 yes.addEventListener('pointerleave',()=>hope(false));
 yes.addEventListener('focus',()=>hope(true));
 yes.addEventListener('blur',()=>hope(false));
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{
+  if(document.hidden)return;
+  const s=document.createElement('span');s.className='float soft';
+  s.textContent=['🤍','🩷','💕'][Math.floor(Math.random()*3)];
+  s.style.left=Math.random()*95+'vw';
+  document.body.prepend(s);setTimeout(()=>s.remove(),7000);
+},700);
 yes.addEventListener('click',()=>{
   document.body.classList.add('yay');
   document.getElementById('q').textContent="Yayyy!! It's a date 🥰";
